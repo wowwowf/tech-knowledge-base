@@ -1,10 +1,10 @@
 ---
-tableOfContents: false
 title: 大语言模型（LLM）
+description: 文本表示、上下文与模型回答的局限
 sidebar:
   label: LLM
   order: 1
-description: 模型使用、提示词与输出评估
+tableOfContents: false
 ---
 
-这个目录用于整理模型使用记录。比较提示词或模型时，可以把输入、输出和观察结果放在同一篇笔记里，方便复查。
+这里收录 [Agent 学习路线](../agent/roadmap/) 的第二板块。先看模型怎样处理文本，再看一次回答能用到哪些信息。答题订正见[第二板块学习记录](../agent/records/#m2)。

@@ -1,10 +1,12 @@
 ---
-tableOfContents: false
 title: 智能体（Agent）
+description: 从理解任务到检查执行结果
 sidebar:
   label: Agent
   order: 2
-description: 任务规划、工具调用与执行记录
+tableOfContents: false
 ---
 
-这个目录用于记录智能体如何规划任务、调用工具和执行操作。涉及项目架构和团队协作的笔记，归入[软件架构与 AI 工程管理](../../architecture/)。
+[学习路线](roadmap/) 串起八个板块。第二板块的正文放在 [LLM 目录](../llm/)，这里保留课程顺序和学习记录。
+
+有关项目分工、代码审查与工程验收的笔记归入[软件架构与 AI 工程管理](../../architecture/)。
