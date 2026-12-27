@@ -1,0 +1,12 @@
+---
+import ThemeProvider from '@astrojs/starlight/components/ThemeProvider.astro';
+---
+<script is:inline>
+  // Starlight 用空字符串记录用户明确选择的“自动”模式。
+  try {
+    if (localStorage.getItem('starlight-theme') === null) {
+      localStorage.setItem('starlight-theme', 'dark');
+    }
+  } catch {}
+</script>
+<ThemeProvider />

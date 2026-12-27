@@ -1,0 +1,25 @@
+---
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import { href, library } from '../library';
+
+const { entry } = Astro.locals.starlightRoute;
+const isDirectory = entry.id && entry.id !== 'about' && entry.filePath?.endsWith('/index.md');
+const entries = isDirectory ? (await library()).children(entry.id) : [];
+---
+{isDirectory && (
+  <section class="directory" aria-label="目录">
+    {entries.length > 0 ? entries.map(({ id, data }) => (
+      <a href={href(id)}>
+        <span><strong>{data.title}</strong>{data.description && <small>{data.description}</small>}</span>
+        <ArrowRight size={18} />
+      </a>
+    )) : <p>这个目录还没有笔记。</p>}
+  </section>
+)}
+<style>
+  .directory { margin-top: 2rem; border-top: 1px solid var(--line); }
+  a { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  small { display: block; margin-top: .25rem; color: var(--muted); font-size: .9rem; }
+  p { padding-top: 1rem; color: var(--muted); font-size: .92rem; }
+  a:hover strong { text-decoration: underline; }
+</style>

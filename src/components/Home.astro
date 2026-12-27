@@ -1,0 +1,122 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import FileText from '@lucide/astro/icons/file-text';
+import Hero from '@astrojs/starlight/components/Hero.astro';
+import { href, library } from '../library';
+
+const isHome = Astro.locals.starlightRoute.id === '';
+const { title, hero } = Astro.locals.starlightRoute.entry.data;
+const { pages, sections } = await library();
+const recent = pages
+  .flatMap(({ id, data }) => data.update ? [{ ...data.update, id, title: data.title }] : [])
+  .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id))
+  .slice(0, 5);
+---
+{isHome ? <div class="home">
+  <div class="intro">
+    <div class="copy">
+      <div class="eyebrow" lang="en">Tech Knowledge Base</div>
+      <h1 id="_top">{title}</h1>
+      <p>{hero?.tagline}</p>
+    </div>
+    <img src={href('') + 'assets/images/stack.svg'} width="480" height="260" alt="" />
+  </div>
+
+  <section aria-labelledby="topics">
+    <h2 id="topics">知识分类</h2>
+    <div class="topics">
+      {sections.map(({ id, icon: Icon, title, description, color }) => (
+        <a href={href(id)} class="card">
+          <span class:list={['icon', color]}><Icon size={26} stroke-width={1.8} /></span>
+          <div>
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </div>
+          <ArrowUpRight size={18} class="arrow" />
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="updates" aria-labelledby="recent">
+    <h2 id="recent">最近更新</h2>
+    <ul>
+      {recent.map(({ id, title, date, note }) => (
+        <li><a href={href(id)}>
+          <FileText size={17} />
+          <span class="note">{note}</span>
+          <span class="tag">{title}</span>
+          <time datetime={date}>{date}</time>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+</div> : <Hero />}
+
+<style>
+  .intro { display: flex; align-items: center; position: relative; min-height: clamp(13rem, 18vw, 16rem); margin-bottom: 1.75rem; }
+  .copy { z-index: 1; width: 61%; }
+  .eyebrow {
+    display: flex; gap: .7rem; align-items: center; color: var(--sl-color-text-accent);
+    font: 600 .78rem/1.5 var(--__sl-font-mono); letter-spacing: .12em; text-transform: uppercase;
+  }
+  .eyebrow::before { content: ''; width: 1.6rem; height: 2px; background-color: currentColor; }
+  h1, h2, h3 { color: var(--sl-color-white); line-height: 1.32; }
+  h1 { font-size: clamp(2rem, 3.5vw, 3.25rem); margin: .75rem 0 .9rem; letter-spacing: .01em; }
+  .intro p { color: var(--sl-color-gray-2); font-size: clamp(.95rem, 1.2vw, 1.08rem); text-wrap: pretty; }
+  .intro img { position: absolute; right: -2.4%; width: 45%; height: auto; }
+  h2 { font-size: 1.35rem; font-weight: 650; margin-bottom: 1.2rem; }
+  .topics { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  a { text-decoration: none; color: inherit; }
+  .card {
+    position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1.15rem;
+    padding: 1.4rem; background: var(--surface);
+    border: 1px solid var(--line); border-radius: .85rem;
+  }
+  .card:hover { border-color: var(--sl-color-text-accent); background-color: var(--hover); }
+  .card :global(.arrow) { position: absolute; top: 1.18rem; right: 1.18rem; color: var(--muted); }
+  .card:hover :global(.arrow) { color: var(--sl-color-text-accent); }
+  .icon {
+    width: 3.15rem; height: 3.15rem; border-radius: .8rem; flex-shrink: 0;
+    display: grid; place-items: center; background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+  .blue { color: var(--blue); }
+  .violet { color: var(--violet); }
+  .mint { color: var(--mint); }
+  h3 { font-size: 1.125rem; font-weight: 600; text-wrap: balance; }
+  .card p { color: var(--muted); font-size: .9rem; margin-top: .38rem; line-height: 1.55; }
+  .updates { margin-top: 2.75rem; }
+  .updates h2 { margin-bottom: .85rem; }
+  ul { padding: 0; list-style: none; }
+  li { border-bottom: 1px solid var(--line); }
+  li a { display: flex; gap: .85rem; align-items: center; padding: 1rem .15rem; color: var(--muted); }
+  li a :global(svg) { flex-shrink: 0; }
+  .note { color: var(--sl-color-gray-1); font-size: .96rem; }
+  li a:hover .note { color: var(--sl-color-text-accent); }
+  time { margin-left: auto; font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tag { font-size: .76rem; border-radius: .35rem; padding: .05rem .5rem; background: var(--hover); }
+  @media (max-width: 73rem) {
+    .topics { grid-template-columns: 1fr; gap: .75rem; }
+    .card { flex-direction: row; align-items: center; padding: 1rem 2.25rem 1rem 1rem; gap: .9rem; }
+    .icon { width: 2.7rem; height: 2.7rem; }
+  }
+  @media (max-width: 42rem) {
+    h3 { font-size: 1.03rem; }
+    .card p { font-size: .85rem; margin-top: .22rem; }
+    .updates { margin-top: 2rem; }
+    .tag { display: none; }
+  }
+  @media (max-width: 38rem) {
+    .intro { min-height: 0; padding: 1.2rem 0 0; margin-bottom: 2rem; }
+    .copy { width: 100%; }
+    .intro img { width: 35%; top: .9rem; right: -.8rem; }
+    .eyebrow { font-size: .66rem; letter-spacing: .07em; }
+    .eyebrow::before { width: 1rem; }
+    h1 { font-size: clamp(1.52rem, 7vw, 2rem); margin: .6rem 0 1.3rem; }
+    .intro p { font-size: .9rem; }
+    h2 { font-size: 1.16rem; margin-bottom: .85rem; }
+    li a { gap: .45rem; }
+    time { font-size: .74rem; }
+    .note { font-size: .85rem; }
+  }
+</style>

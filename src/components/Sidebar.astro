@@ -1,0 +1,67 @@
+---
+import House from '@lucide/astro/icons/house';
+import Info from '@lucide/astro/icons/info';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import MobileMenuFooter from '@astrojs/starlight/components/MobileMenuFooter.astro';
+import { href, library } from '../library';
+
+interface Props {
+  parent?: string;
+  tree?: Awaited<ReturnType<typeof library>>;
+}
+
+const { parent, tree = await library() } = Astro.props;
+const items = parent
+  ? tree.children(parent).map(({ id, data }) => ({
+      id, title: data.sidebar.label ?? data.title, icon: undefined,
+    }))
+  : tree.sections;
+const current = Astro.locals.starlightRoute.id;
+const active = (id: string) => current === id ? 'page' : undefined;
+---
+<div class={parent ? 'subpages' : 'navigation'}>
+  {!parent && <>
+    <a href={href('')} aria-current={active('')}><House size={18} />首页</a>
+    <h2>知识分类</h2>
+  </>}
+  {items.map(({ id, icon: Icon, title }) => {
+    const subpages = tree.children(id);
+    return (
+      <div class="group">
+        <a href={href(id)} aria-current={active(id)}>{Icon && <Icon size={18} />}{title}</a>
+        {subpages.length > 0 && (
+          <details open={id === 'ai' || current.startsWith(id + '/') || current === id}>
+            <summary aria-label={'展开或收起' + title}><ChevronRight size={16} /></summary>
+            <Astro.self parent={id} tree={tree} />
+          </details>
+        )}
+      </div>
+    );
+  })}
+  {!parent && <div class="about"><a href={href('about')} aria-current={active('about')}><Info size={18} />关于本站</a></div>}
+</div>
+{!parent && <div class="md:sl-hidden"><MobileMenuFooter /></div>}
+<style>
+  .navigation { flex: 1; padding-block: .65rem 1.5rem; }
+  .group { position: relative; margin-block: .25rem; }
+  a, summary {
+    display: flex; align-items: center; border-radius: .5rem; color: var(--sl-color-gray-2);
+    cursor: pointer; text-decoration: none; font-size: .95rem; min-height: 2.75rem;
+  }
+  a { padding: .45rem .9rem; gap: .82rem; overflow-wrap: anywhere; text-wrap: balance; }
+  a :global(svg) { stroke-width: 1.8; flex-shrink: 0; }
+  a:hover, summary:hover { color: var(--sl-color-white); background: var(--hover); }
+  a[aria-current] { background: var(--selected); color: var(--sl-color-text-accent); font-weight: 600; }
+  h2 { margin: 1.9rem .9rem .6rem; font-size: .8rem; font-weight: 500; color: var(--muted); letter-spacing: .06em; }
+  .group:has(details) > a { padding-right: 2.6rem; }
+  summary { position: absolute; right: 0; top: 0; width: 2.6rem; justify-content: center; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  details[open] summary :global(svg) { transform: rotate(90deg); }
+  .subpages { margin: .2rem 0 .4rem 1.42rem; border-left: 1px solid var(--line); padding-left: .68rem; }
+  .subpages .group { margin: 0; }
+  .subpages .subpages { margin-left: .78rem; }
+  .subpages summary { min-height: 2.25rem; }
+  .subpages a { padding-left: .76rem; font-size: .9rem; min-height: 2.25rem; }
+  .subpages a:not(:hover,[aria-current]) { color: var(--muted); }
+  .about { margin-top: 1.35rem; padding-top: 1.35rem; border-top: 1px solid var(--line); }
+</style>
